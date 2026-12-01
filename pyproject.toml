@@ -1,0 +1,57 @@
+[project]
+name = "memory-hub"
+version = "0.1.0"
+description = "Système de mémoire externe modulaire pour agents OpenClaw/Hermes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Lineyo", email = "lineyo@haingue.fr" },
+    { name = "Coddy", email = "coddy@openclaw.ai" }
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "mypy>=1.0.0",
+    "ruff>=0.1.0",
+    "types-requests>=2.0.0",
+    "types-PyYAML>=6.0.0"
+]
+
+[project.scripts]
+memory-hub = "memory_hub.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = [
+    "qdrant-client>=1.7.0",
+    "requests>=2.31.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "pyyaml>=6.0.1",
+    "httpx>=0.25.0"
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "--cov=memory_hub --cov-report=term-missing"

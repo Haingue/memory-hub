@@ -1,0 +1,664 @@
+# Ontologie Dewey-like pour Memory Hub
+# Structure hiérarchique pour classer les documents
+# Format :
+# <ID>:
+#   name: "Nom de la catégorie"
+#   description: "Description optionnelle"
+#   children: { sous-catégories }
+
+# =============================================================================
+# 000 - Domaines de la vie
+# =============================================================================
+000:
+  name: "Domaines de la vie"
+  description: "Informations personnelles, santé, organisation, vie quotidienne"
+  children:
+    001:
+      name: "Rendez-vous"
+      description: "Calendrier, événements, rappels"
+      children:
+        0011:
+          name: "Professionnels"
+          description: "Réunions, appels, deadlines"
+        0012:
+          name: "Personnels"
+          description: "Anniversaires, sorties, voyages"
+    
+    002:
+      name: "Médical"
+      description: "Dossiers médicaux, ordonnances, analyses"
+      children:
+        0021:
+          name: "Ordonnances"
+          description: "Médicaments prescrits"
+        0022:
+          name: "Analyses"
+          description: "Résultats d'analyses sanguines, radiographies"
+        0023:
+          name: "Rendez-vous médicaux"
+          description: "Consultations, examens"
+        0024:
+          name: "Assurances"
+          description: "Mutuelles, remboursements"
+    
+    003:
+      name: "Info perso"
+      description: "Documents administratifs, identités"
+      children:
+        0031:
+          name: "Identité"
+          description: "CNI, passeport, permis"
+        0032:
+          name: "Finances"
+          description: "Comptes bancaires, impôts, factures"
+          children:
+            00321:
+              name: "Comptes bancaires"
+            00322:
+              name: "Impôts"
+            00323:
+              name: "Factures"
+        0033:
+          name: "Logement"
+          description: "Contrats, loyers, assurances habitation"
+    
+    004:
+      name: "Culture"
+      description: "Livres, films, musique, arts"
+      children:
+        0041:
+          name: "Livres"
+          description: "Lectures, bibliothèques"
+          children:
+            00411:
+              name: "Fiction"
+              description: "Romans, nouvelles, science-fiction"
+            00412:
+              name: "Non-fiction"
+              description: "Essais, biographies, histoire"
+            00413:
+              name: "Technique"
+              description: "Informatique, bricolage, manuels"
+        
+        0042:
+          name: "Films"
+          description: "Cinéma, séries, documentaires"
+          children:
+            00421:
+              name: "Séries"
+            00422:
+              name: "Documentaires"
+            00423:
+              name: "Animations"
+        
+        0043:
+          name: "Musique"
+          description: "Playlists, artistes, albums"
+          children:
+            00431:
+              name: "Playlists"
+            00432:
+              name: "Artistes"
+            00433:
+              name: "Albums"
+
+# =============================================================================
+# 100 - Programmation
+# =============================================================================
+100:
+  name: "Programmation"
+  description: "Tout ce qui concerne le développement logiciel"
+  children:
+    101:
+      name: "Langages"
+      description: "Langages de programmation"
+      children:
+        1011:
+          name: "Python"
+          description: "Python et ses frameworks"
+          children:
+            10111:
+              name: "Django"
+            10112:
+              name: "FastAPI"
+            10113:
+              name: "Flask"
+        
+        1012:
+          name: "Java"
+          description: "Java et son écosystème"
+          children:
+            10121:
+              name: "Spring Boot"
+            10122:
+              name: "Jakarta EE"
+            10123:
+              name: "Quarkus"
+        
+        1013:
+          name: "JavaScript/TypeScript"
+          description: "Développement frontend et backend"
+          children:
+            10131:
+              name: "React.js"
+            10132:
+              name: "Vue.js"
+            10133:
+              name: "Node.js"
+            10134:
+              name: "Express"
+        
+        1014:
+          name: "Rust"
+          description: "Langage Rust"
+        
+        1015:
+          name: "SQL"
+          description: "Bases de données relationnelles"
+          children:
+            10151:
+              name: "PostgreSQL"
+            10152:
+              name: "MySQL"
+            10153:
+              name: "SQLite"
+        
+        1016:
+          name: "Autres"
+          description: "Autres langages (Go, C++, etc.)"
+    
+    102:
+      name: "Frameworks"
+      description: "Frameworks et bibliothèques"
+      children:
+        1021:
+          name: "Backend"
+          description: "Frameworks backend"
+          children:
+            10211:
+              name: "Spring Boot"
+            10212:
+              name: "Django"
+            10213:
+              name: "FastAPI"
+        
+        1022:
+          name: "Frontend"
+          description: "Frameworks frontend"
+          children:
+            10221:
+              name: "React.js"
+            10222:
+              name: "Vue.js"
+            10223:
+              name: "Angular"
+            10224:
+              name: "Svelte"
+        
+        1023:
+          name: "CSS"
+          description: "Frameworks CSS"
+          children:
+            10231:
+              name: "Tailwind CSS"
+            10232:
+              name: "Bootstrap"
+            10233:
+              name: "Bulma"
+    
+    103:
+      name: "Outils"
+      description: "Outils de développement"
+      children:
+        1031:
+          name: "Git"
+          description: "Contrôle de version"
+          children:
+            10311:
+              name: "GitHub"
+            10312:
+              name: "GitLab"
+            10313:
+              name: "Git Flow"
+        
+        1032:
+          name: "Docker"
+          description: "Conteneurisation"
+          children:
+            10321:
+              name: "Docker Compose"
+            10322:
+              name: "Dockerfile"
+        
+        1033:
+          name: "CI/CD"
+          description: "Intégration et déploiement continu"
+          children:
+            10331:
+              name: "GitHub Actions"
+            10332:
+              name: "GitLab CI"
+            10333:
+              name: "Jenkins"
+            10334:
+              name: "ArgoCD"
+        
+        1034:
+          name: "Tests"
+          description: "Testing et qualité"
+          children:
+            10341:
+              name: "pytest"
+            10342:
+              name: "JUnit"
+            10343:
+              name: "Selenium"
+        
+        1035:
+          name: "Build"
+          description: "Outils de build"
+          children:
+            10351:
+              name: "Maven"
+            10352:
+              name: "Gradle"
+            10353:
+              name: "npm/yarn/pnpm"
+    
+    104:
+      name: "Architecture"
+      description: "Architectures logicielles"
+      children:
+        1041:
+          name: "Microservices"
+        1042:
+          name: "Monolithique"
+        1043:
+          name: "Hexagonale"
+        1044:
+          name: "DDD"
+          description: "Domain-Driven Design"
+        1045:
+          name: "CQRS"
+        1046:
+          name: "Event Sourcing"
+
+# =============================================================================
+# 200 - Domotique & Self-Hosting
+# =============================================================================
+200:
+  name: "Domotique & Self-Hosting"
+  description: "Infrastructure personnelle, automatisation, domotique"
+  children:
+    201:
+      name: "Kubernetes"
+      description: "Orchestration de conteneurs"
+      children:
+        2011:
+          name: "K3S"
+          description: "Kubernetes léger pour edge/IoT"
+        2012:
+          name: "Helm"
+          description: "Gestionnaire de packages Kubernetes"
+        2013:
+          name: "ArgoCD"
+          description: "GitOps pour Kubernetes"
+        2014:
+          name: "Kustomize"
+        2015:
+          name: "Operators"
+    
+    202:
+      name: "Reverse Proxy"
+      description: "Gestion du trafic HTTP/HTTPS"
+      children:
+        2021:
+          name: "Traefik"
+        2022:
+          name: "Nginx"
+        2023:
+          name: "Caddy"
+        2024:
+          name: "HAProxy"
+    
+    203:
+      name: "Monitoring"
+      description: "Surveillance et observabilité"
+      children:
+        2031:
+          name: "Prometheus"
+          description: "Collecte de métriques"
+        2032:
+          name: "Grafana"
+          description: "Visualisation"
+          children:
+            20321:
+              name: "Grafana Alloy"
+        2033:
+          name: "Loki"
+          description: "Logs"
+        2034:
+          name: "Alertmanager"
+          description: "Gestion des alertes"
+        2035:
+          name: "Tempo"
+          description: "Traces"
+    
+    204:
+      name: "Automatisation"
+      description: "Automatisation de l'infrastructure"
+      children:
+        2041:
+          name: "Ansible"
+        2042:
+          name: "Terraform"
+        2043:
+          name: "Pulumi"
+        2044:
+          name: "SaltStack"
+    
+    205:
+      name: "Stockage"
+      description: "Solutions de stockage"
+      children:
+        2051:
+          name: "NAS"
+          description: "Network Attached Storage"
+          children:
+            20511:
+              name: "TrueNAS"
+            20512:
+              name: "Synology"
+        2052:
+          name: "SAN"
+        2053:
+          name: "Objets"
+          children:
+            20531:
+              name: "MinIO"
+            20532:
+              name: "Ceph"
+        2054:
+          name: "Bases de données"
+          children:
+            20541:
+              name: "PostgreSQL"
+            20542:
+              name: "MySQL"
+            20543:
+              name: "MongoDB"
+    
+    206:
+      name: "Réseau"
+      description: "Configuration réseau"
+      children:
+        2061:
+          name: "VPN"
+          children:
+            20611:
+              name: "WireGuard"
+            20612:
+              name: "OpenVPN"
+        2062:
+          name: "DNS"
+          children:
+            20621:
+              name: "Pi-hole"
+            20622:
+              name: "Bind9"
+        2063:
+          name: "Firewall"
+          children:
+            20631:
+              name: "pfSense"
+            20632:
+              name: "OPNsense"
+    
+    207:
+      name: "Sécurité"
+      description: "Sécurité de l'infrastructure"
+      children:
+        2071:
+          name: "Authentification"
+          children:
+            20711:
+              name: "Keycloak"
+            20712:
+              name: "Authentik"
+            20713:
+              name: "OAuth2"
+        2072:
+          name: "Chiffrement"
+        2073:
+          name: "Audit"
+
+# =============================================================================
+# 300 - AI & Robotique
+# =============================================================================
+300:
+  name: "AI & Robotique"
+  description: "Intelligence artificielle, machine learning, robotique"
+  children:
+    301:
+      name: "Machine Learning"
+      description: "Apprentissage automatique"
+      children:
+        3011:
+          name: "Supervisé"
+          description: "Apprentissage supervisé"
+          children:
+            30111:
+              name: "Classification"
+            30112:
+              name: "Régression"
+        
+        3012:
+          name: "Non supervisé"
+          description: "Apprentissage non supervisé"
+          children:
+            30121:
+              name: "Clustering"
+            30122:
+              name: "Réduction de dimension"
+        
+        3013:
+          name: "Reinforcement Learning"
+          description: "Apprentissage par renforcement"
+        
+        3014:
+          name: "Deep Learning"
+          description: "Réseaux de neurones profonds"
+          children:
+            30141:
+              name: "CNN"
+              description: "Réseaux de neurones convolutifs"
+            30142:
+              name: "RNN"
+              description: "Réseaux de neurones récurrents"
+            30143:
+              name: "Transformers"
+    
+    302:
+      name: "LLMs"
+      description: "Large Language Models"
+      children:
+        3021:
+          name: "Fine-tuning"
+          description: "Adaptation fine des modèles"
+          children:
+            30211:
+              name: "LoRA"
+            30212:
+              name: "QLoRA"
+        
+        3022:
+          name: "Prompt Engineering"
+          description: "Conception de prompts"
+        
+        3023:
+          name: "RAG"
+          description: "Retrieval-Augmented Generation"
+        
+        3024:
+          name: "Outils"
+          description: "Outils pour les LLM"
+          children:
+            30241:
+              name: "LangChain"
+            30242:
+              name: "LlamaIndex"
+            30243:
+              name: "Haystack"
+    
+    303:
+      name: "Robotique"
+      description: "Robotique et automatisation physique"
+      children:
+        3031:
+          name: "ROS"
+          description: "Robot Operating System"
+        
+        3032:
+          name: "Matériel"
+          description: "Composants matériels"
+          children:
+            30321:
+              name: "Raspberry Pi"
+            30322:
+              name: "Arduino"
+            30323:
+              name: "ESP32"
+        
+        3033:
+          name: "Vision"
+          description: "Vision par ordinateur"
+          children:
+            30331:
+              name: "OpenCV"
+            30332:
+              name: "YOLO"
+        
+        3034:
+          name: "Navigation"
+          description: "Navigation et localisation"
+          children:
+            30341:
+              name: "SLAM"
+              description: "Simultaneous Localization and Mapping"
+    
+    304:
+      name: "Agents"
+      description: "Agents autonomes et systèmes multi-agents"
+      children:
+        3041:
+          name: "OpenClaw"
+        3042:
+          name: "AutoGen"
+        3043:
+          name: "CrewAI"
+
+# =============================================================================
+# 400 - Système & Réseau
+# =============================================================================
+400:
+  name: "Système & Réseau"
+  description: "Administration système, réseau, virtualisation"
+  children:
+    401:
+      name: "Linux"
+      description: "Systèmes Linux"
+      children:
+        4011:
+          name: "Distributions"
+          children:
+            40111:
+              name: "Debian"
+            40112:
+              name: "Ubuntu"
+            40113:
+              name: "Fedora"
+            40114:
+              name: "Arch"
+        
+        4012:
+          name: "Commandes"
+        4013:
+          name: "Scripting"
+          children:
+            40131:
+              name: "Bash"
+            40132:
+              name: "PowerShell"
+    
+    402:
+      name: "Windows"
+      description: "Systèmes Windows"
+    
+    403:
+      name: "Virtualisation"
+      description: "Virtualisation et conteneurs"
+      children:
+        4031:
+          name: "VM"
+          children:
+            40311:
+              name: "QEMU"
+            40312:
+              name: "VirtualBox"
+            40313:
+              name: "VMware"
+        
+        4032:
+          name: "Conteneurs"
+          children:
+            40321:
+              name: "Docker"
+            40322:
+              name: "Podman"
+            40323:
+              name: "LXC"
+    
+    404:
+      name: "Réseau"
+      description: "Configuration et administration réseau"
+      children:
+        4041:
+          name: "Protocoles"
+          children:
+            40411:
+              name: "TCP/IP"
+            40412:
+              name: "HTTP/HTTPS"
+            40413:
+              name: "DNS"
+            40414:
+              name: "DHCP"
+        
+        4042:
+          name: "Outils"
+          children:
+            40421:
+              name: "Wireshark"
+            40422:
+              name: "tcpdump"
+            40423:
+              name: "nmap"
+
+# =============================================================================
+# 900 - Divers
+# =============================================================================
+900:
+  name: "Divers"
+  description: "Catégories non classées ailleurs"
+  children:
+    901:
+      name: "Notes"
+      description: "Notes diverses"
+    
+    902:
+      name: "Idées"
+      description: "Idées et projets"
+    
+    903:
+      name: "À trier"
+      description: "Documents à classer"

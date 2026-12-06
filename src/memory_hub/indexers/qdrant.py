@@ -179,7 +179,13 @@ class QdrantIndexer(IIndexer):
         hash_obj = hashlib.sha256(text.encode()).hexdigest()
         seed = int(hash_obj, 16) % (2**32)
         np.random.seed(seed)
-        return np.random.rand(self.vector_size).tolist()
+        vector = np.random.rand(self.vector_size).tolist()
+        
+        # Vérifier que le vecteur a la bonne taille
+        if len(vector) != self.vector_size:
+            raise ValueError(f"Vecteur de taille incorrecte: {len(vector)} (attendu: {self.vector_size})")
+        
+        return vector
     
     def _document_to_point(self, document: Document) -> Dict[str, Any]:
         """
@@ -218,11 +224,10 @@ class QdrantIndexer(IIndexer):
         if document.metadata.extra:
             payload["extra"] = document.metadata.extra
         
-        # Convertir l'ID en entier si possible (Qdrant v1.7.0 préfère les IDs numériques)
-        try:
-            point_id = int(document.id)
-        except ValueError:
-            point_id = document.id
+        # Convertir l'ID en entier (Qdrant v1.7.0 n'accepte que les entiers ou UUID)
+        # On utilise un hash de l'ID pour générer un entier unique
+        import hashlib
+        point_id = int(hashlib.sha256(document.id.encode()).hexdigest(), 16) % (2**63)
         
         return {
             "id": point_id,
@@ -253,8 +258,15 @@ class QdrantIndexer(IIndexer):
             point = self._document_to_point(document)
             
             # Indexer le point dans Qdrant via l'API REST (format pour v1.7.0)
-            url = f"{self._base_url}/collections/{self.collection_name}/points?wait=true"
-            response = requests.put(url, json={"points": [point]})
+            # Qdrant v1.7.0 attend: {"points": [{"id": ..., "vector": [...], "payload": {...}}]}
+            url = f"{self._base_url}/collections/{self.collection_name}/points"
+            
+            # Convertir le point en format Qdrant v1.7.0
+            qdrant_points = {
+                "points": [point]
+            }
+            
+            response = requests.put(url, json=qdrant_points)
             
             if response.status_code != 200:
                 logger.error(f"Response status: {response.status_code}, body: {response.text}")

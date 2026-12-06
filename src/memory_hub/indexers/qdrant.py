@@ -16,7 +16,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from qdrant_client import QdrantClient, models
-from qdrant_client.http.models import PointStruct
+import requests
 
 from memory_hub.connectors.base import Document
 from memory_hub.indexers.base import (
@@ -86,6 +86,7 @@ class QdrantIndexer(IIndexer):
         self.vector_size = vector_size
         self.use_https = use_https
         self._client: Optional[QdrantClient] = None
+        self._base_url = f"{'https' if use_https else 'http'}://{host}:{port}"
         
         logger.info(
             f"Indexeur Qdrant initialisé: {host}:{port} "
@@ -138,9 +139,10 @@ class QdrantIndexer(IIndexer):
                 
             # Vérifier la configuration de la collection
             collection_info = self.client.get_collection(self.collection_name)
-            if collection_info.vectors.size != self.vector_size:
+            actual_vector_size = collection_info.config.params.vectors.size
+            if actual_vector_size != self.vector_size:
                 logger.warning(
-                    f"La taille des vecteurs de la collection ({collection_info.vectors.size}) "
+                    f"La taille des vecteurs de la collection ({actual_vector_size}) "
                     f"ne correspond pas à la taille attendue ({self.vector_size})"
                 )
                 
@@ -179,39 +181,54 @@ class QdrantIndexer(IIndexer):
         np.random.seed(seed)
         return np.random.rand(self.vector_size).tolist()
     
-    def _document_to_point(self, document: Document) -> PointStruct:
+    def _document_to_point(self, document: Document) -> Dict[str, Any]:
         """
-        Convertir un Document en un PointStruct pour Qdrant.
+        Convertir un Document en un dictionnaire pour Qdrant.
         
         Args:
             document: Document à indexer.
         
         Returns:
-            PointStruct: Point Qdrant avec vecteur et payload.
+            Dict[str, Any]: Point Qdrant avec vecteur et payload.
         """
         # Générer l'embedding
         vector = self._generate_embedding(document.content)
         
-        # Créer le payload avec les métadonnées
+        # Créer le payload avec les métadonnées (filtrer les valeurs None)
         payload = {
             "document_id": document.id,
             "title": document.title,
             "content": document.content,
             "source": document.source,
-            "source_id": document.metadata.source_id,
-            "ontology_class": document.metadata.ontology_class,
-            "created_at": document.metadata.created_at.isoformat() if document.metadata.created_at else None,
-            "updated_at": document.metadata.updated_at.isoformat() if document.metadata.updated_at else None,
-            "author": document.metadata.author,
-            "tags": document.metadata.tags,
-            "extra": document.metadata.extra
         }
         
-        return PointStruct(
-            id=document.id,  # Utiliser l'ID Memory Hub comme ID Qdrant
-            vector=vector,
-            payload=payload
-        )
+        # Ajouter les métadonnées si elles existent
+        if document.metadata.source_id:
+            payload["source_id"] = document.metadata.source_id
+        if document.metadata.ontology_class:
+            payload["ontology_class"] = document.metadata.ontology_class
+        if document.metadata.created_at:
+            payload["created_at"] = document.metadata.created_at.isoformat()
+        if document.metadata.updated_at:
+            payload["updated_at"] = document.metadata.updated_at.isoformat()
+        if document.metadata.author:
+            payload["author"] = document.metadata.author
+        if document.metadata.tags:
+            payload["tags"] = document.metadata.tags
+        if document.metadata.extra:
+            payload["extra"] = document.metadata.extra
+        
+        # Convertir l'ID en entier si possible (Qdrant v1.7.0 préfère les IDs numériques)
+        try:
+            point_id = int(document.id)
+        except ValueError:
+            point_id = document.id
+        
+        return {
+            "id": point_id,
+            "vector": vector,
+            "payload": payload
+        }
     
     def index_document(self, document: Document) -> IndexedDocument:
         """
@@ -235,19 +252,20 @@ class QdrantIndexer(IIndexer):
         try:
             point = self._document_to_point(document)
             
-            # Indexer le point dans Qdrant
-            self.client.upsert(
-                collection_name=self.collection_name,
-                points=[point],
-                wait=True
-            )
+            # Indexer le point dans Qdrant via l'API REST (format pour v1.7.0)
+            url = f"{self._base_url}/collections/{self.collection_name}/points?wait=true"
+            response = requests.put(url, json={"points": [point]})
+            
+            if response.status_code != 200:
+                logger.error(f"Response status: {response.status_code}, body: {response.text}")
+                raise ConnectionError(f"Erreur Qdrant: {response.text}")
             
             logger.debug(f"Document {document.id} indexé dans Qdrant")
             
             return IndexedDocument(
                 id=document.id,
                 document_id=document.id,
-                vector=point.vector,
+                vector=point["vector"],
                 metadata=document.metadata,
                 indexed_at=datetime.datetime.utcnow()
             )
@@ -279,13 +297,12 @@ class QdrantIndexer(IIndexer):
             # Convertir tous les documents en points
             points = [self._document_to_point(doc) for doc in documents]
             
-            # Indexer en batch
-            self.client.upsert(
-                collection_name=self.collection_name,
-                points=points,
-                wait=True,
-                batch_size=100  # Taille du batch pour l'optimisation
-            )
+            # Indexer en batch via l'API REST
+            url = f"{self._base_url}/collections/{self.collection_name}/points?wait=true"
+            response = requests.put(url, json={"points": points})
+            
+            if response.status_code != 200:
+                raise ConnectionError(f"Erreur Qdrant: {response.text}")
             
             logger.debug(f"{len(documents)} documents indexés dans Qdrant")
             
@@ -294,7 +311,7 @@ class QdrantIndexer(IIndexer):
                 IndexedDocument(
                     id=doc.id,
                     document_id=doc.id,
-                    vector=point.vector,
+                    vector=point["vector"],
                     metadata=doc.metadata,
                     indexed_at=datetime.datetime.utcnow()
                 )
@@ -326,64 +343,66 @@ class QdrantIndexer(IIndexer):
             # Générer l'embedding de la requête
             query_vector = self._generate_embedding(request.query)
             
-            # Construire le filtre (si présent)
-            query_filter = None
+            # Construire le payload de la requête pour l'API REST
+            search_payload = {
+                "vector": query_vector,
+                "limit": request.limit,
+                "with_payload": True,
+                "with_vectors": request.include_metadata
+            }
+            
+            # Ajouter le filtre si présent (Qdrant v1.7.0 utilise 'filter' directement)
             if request.filters:
-                # Convertir les filtres en conditions Qdrant
+                # Convertir les filtres en format Qdrant v1.7.0
                 conditions = []
                 for key, value in request.filters.items():
                     if isinstance(value, str):
-                        conditions.append(
-                            models.FieldCondition(
-                                key=key,
-                                match=models.MatchValue(value=value)
-                            )
-                        )
+                        conditions.append({
+                            "key": key,
+                            "match": {"value": value}
+                        })
                     elif isinstance(value, (int, float)):
-                        conditions.append(
-                            models.FieldCondition(
-                                key=key,
-                                match=models.MatchValue(value=value)
-                            )
-                        )
+                        conditions.append({
+                            "key": key,
+                            "match": {"value": value}
+                        })
                     elif isinstance(value, list):
-                        conditions.append(
-                            models.FieldCondition(
-                                key=key,
-                                match=models.MatchAny(any=value)
-                            )
-                        )
+                        conditions.append({
+                            "key": key,
+                            "match": {"any": value}
+                        })
                 
                 if conditions:
-                    query_filter = models.Filter(
-                        must=conditions
-                    )
+                    search_payload["filter"] = {"must": conditions}
             
-            # Effectuer la recherche
-            results = self.client.search(
-                collection_name=self.collection_name,
-                query_vector=query_vector,
-                limit=request.limit,
-                with_payload=True,
-                with_vectors=request.include_metadata,
-                filter=query_filter
-            )
+            # Effectuer la recherche via l'API REST
+            url = f"{self._base_url}/collections/{self.collection_name}/points/search"
+            response = requests.post(url, json=search_payload)
+            
+            if response.status_code != 200:
+                raise ConnectionError(f"Erreur Qdrant: {response.text}")
+            
+            # Parser les résultats
+            result_data = response.json()
+            results = result_data.get("result", [])
             
             # Convertir les résultats en IndexedDocument
             indexed_docs = []
             scores = []
             for result in results:
-                payload = result.payload
+                payload = result.get("payload", {})
+                # Convertir l'ID en chaîne de caractères (Qdrant peut retourner un int)
+                result_id = str(result.get("id"))
                 indexed_docs.append(
                     IndexedDocument(
-                        id=result.id,
-                        document_id=payload.get("document_id", result.id),
-                        vector=result.vector if request.include_metadata else [],
+                        id=result_id,
+                        document_id=str(payload.get("document_id", result_id)),
+                        vector=result.get("vector", []) if request.include_metadata else [],
                         metadata=self._payload_to_metadata(payload),
                         indexed_at=datetime.datetime.utcnow()
                     )
                 )
-                scores.append(result.score)
+                scores.append(result.get("score", 0.0))
             
             execution_time = (time.time() - start_time) * 1000
             
@@ -569,10 +588,14 @@ class QdrantIndexer(IIndexer):
         """
         try:
             collection_info = self.client.get_collection(self.collection_name)
+            # Pour Qdrant v1.7.0, la structure est : config.params.vectors
+            vector_size = collection_info.config.params.vectors.size
+            distance = collection_info.config.params.vectors.distance.value
+            
             return {
                 "collection_name": self.collection_name,
-                "vector_size": collection_info.vectors.size,
-                "distance": collection_info.vectors.distance,
+                "vector_size": vector_size,
+                "distance": distance,
                 "points_count": collection_info.points_count,
                 "indexed_vectors": collection_info.indexed_vectors_count,
                 "segments_count": collection_info.segments_count

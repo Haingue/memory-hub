@@ -1,0 +1,35 @@
+--- 
+# Qdrant Ingress pour Memory Hub
+# Expose Qdrant via un Ingress avec le host qdrant.k3s.home.haingue.fr
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: qdrant-ingress
+  namespace: memory-hub
+  labels:
+    app: qdrant
+    component: vector-db
+  annotations:
+    # Configuration pour Traefik (si utilisé)
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    # Rediriger HTTP vers HTTPS
+    traefik.ingress.kubernetes.io/router.redirect-entry-point: https
+spec:
+  rules:
+  - host: qdrant.k3s.home.haingue.fr
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: qdrant
+            port:
+              number: 6333
+  # TLS (à configurer avec un Certificate ou un Secret existant)
+  tls:
+  - hosts:
+    - qdrant.k3s.home.haingue.fr
+    # Si tu utilises cert-manager, décommente la ligne suivante
+    # secretName: qdrant-tls

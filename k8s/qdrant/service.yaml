@@ -1,0 +1,24 @@
+--- 
+# Qdrant Service pour Memory Hub
+# Expose Qdrant via un ClusterIP Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: memory-hub
+  labels:
+    app: qdrant
+    component: vector-db
+spec:
+  selector:
+    app: qdrant
+  ports:
+  - name: http
+    port: 6333
+    targetPort: 6333
+    protocol: TCP
+  - name: grpc
+    port: 6334
+    targetPort: 6334
+    protocol: TCP
+  type: ClusterIP

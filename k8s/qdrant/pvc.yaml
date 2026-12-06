@@ -1,0 +1,20 @@
+--- 
+# PersistentVolumeClaim pour Qdrant
+# Stocke les données vectorielles de manière persistante
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qdrant-pvc
+  namespace: memory-hub
+  labels:
+    app: qdrant
+    component: vector-db
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi  # Ajuste selon tes besoins
+  storageClassName: local-path  # Utilise le storage local de K3S
+  # Si tu utilises un autre StorageClass (ex: longhorn, nfs), remplace ici
+  # storageClassName: longhorn

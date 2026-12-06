@@ -62,44 +62,44 @@
           name: "Logement"
           description: "Contrats, loyers, assurances habitation"
     
-    004:
+    400:
       name: "Culture"
       description: "Livres, films, musique, arts"
       children:
-        0041:
+        4001:
           name: "Livres"
           description: "Lectures, bibliothèques"
           children:
-            00411:
+            40011:
               name: "Fiction"
               description: "Romans, nouvelles, science-fiction"
-            00412:
+            40012:
               name: "Non-fiction"
               description: "Essais, biographies, histoire"
-            00413:
+            40013:
               name: "Technique"
               description: "Informatique, bricolage, manuels"
         
-        0042:
+        4002:
           name: "Films"
           description: "Cinéma, séries, documentaires"
           children:
-            00421:
+            40021:
               name: "Séries"
-            00422:
+            40022:
               name: "Documentaires"
-            00423:
+            40023:
               name: "Animations"
         
-        0043:
+        4003:
           name: "Musique"
           description: "Playlists, artistes, albums"
           children:
-            00431:
+            40031:
               name: "Playlists"
-            00432:
+            40032:
               name: "Artistes"
-            00433:
+            40033:
               name: "Albums"
 
 # =============================================================================

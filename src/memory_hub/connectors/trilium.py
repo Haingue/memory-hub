@@ -296,8 +296,8 @@ class TriliumConnector(IKnowledgeSource):
         headers = self._get_headers()
         
         # Le paramètre 'search' est obligatoire dans TriliumNext
-        # Si query est vide, on utilise un caractère générique
-        search_query = query if query.strip() else "*"
+        # Si query est vide, on utilise un point (.) pour tout rechercher
+        search_query = query if query.strip() else "."
         
         params: Dict[str, Any] = {
             "search": search_query,
@@ -306,8 +306,11 @@ class TriliumConnector(IKnowledgeSource):
             "includeArchivedNotes": str(include_archived).lower()
         }
         
+        # Si aucun ancestorNoteId n'est spécifié, on utilise 'root' pour récupérer toutes les notes
         if ancestor_note_id:
             params["ancestorNoteId"] = ancestor_note_id
+        else:
+            params["ancestorNoteId"] = "root"
         
         try:
             with httpx.Client(timeout=self.timeout) as client:
@@ -317,7 +320,8 @@ class TriliumConnector(IKnowledgeSource):
                     self._handle_error(response, f"recherche: query='{search_query}'")
                 
                 data = response.json()
-                notes = data.get("notes", [])
+                # Gérer les différents formats de réponse (notes vs results)
+                notes = data.get("notes", data.get("results", []))
                 total = data.get("total", len(notes))
                 
                 # Récupérer le contenu pour chaque note (si fast_search=False)

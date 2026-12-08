@@ -152,40 +152,54 @@ class QdrantIndexer(IIndexer):
     
     def _generate_embedding(self, text: str) -> List[float]:
         """
-        Générer un embedding pour un texte.
+        Générer un embedding pour un texte avec all-MiniLM-L6-v2.
         
-        Cette méthode utilise un modèle local (à installer séparément)
-        ou retourne un vecteur factice pour les tests.
+        Cette méthode utilise le modèle SentenceTransformer 'all-MiniLM-L6-v2'
+        pour générer des embeddings de 384 dimensions.
         
         Args:
             text: Texte à vectoriser.
         
         Returns:
-            List[float]: Vecteur d'embedding.
+            List[float]: Vecteur d'embedding (384 dimensions).
         
         Note:
-            Pour utiliser un vrai modèle, installez sentence-transformers:
-            ```bash
-            uv add sentence-transformers
-            ```
-            Puis modifiez cette méthode pour utiliser le modèle.
+            Le modèle est chargé à la première utilisation et mis en cache.
+            Dépendances: sentence-transformers, torch.
         """
-        # TODO: Implémenter avec sentence-transformers ou un autre modèle
-        # Pour l'instant, on retourne un vecteur factice (à remplacer)
-        import hashlib
-        import numpy as np
-        
-        # Générer un vecteur déterministe basé sur le hash du texte
-        hash_obj = hashlib.sha256(text.encode()).hexdigest()
-        seed = int(hash_obj, 16) % (2**32)
-        np.random.seed(seed)
-        vector = np.random.rand(self.vector_size).tolist()
-        
-        # Vérifier que le vecteur a la bonne taille
-        if len(vector) != self.vector_size:
-            raise ValueError(f"Vecteur de taille incorrecte: {len(vector)} (attendu: {self.vector_size})")
-        
-        return vector
+        try:
+            # Charger le modèle (lazy loading pour éviter de le charger inutilement)
+            if not hasattr(self, '_embedding_model'):
+                from sentence_transformers import SentenceTransformer
+                logger.info("Chargement du modèle d'embedding all-MiniLM-L6-v2...")
+                self._embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+                logger.info("Modèle d'embedding chargé")
+            
+            # Générer l'embedding
+            embedding = self._embedding_model.encode(text, convert_to_tensor=True)
+            vector = embedding.cpu().numpy().tolist()
+            
+            # Vérifier que le vecteur a la bonne taille
+            if len(vector) != self.vector_size:
+                raise ValueError(
+                    f"Vecteur de taille incorrecte: {len(vector)} (attendu: {self.vector_size}). "
+                    f"Le modèle 'all-MiniLM-L6-v2' doit générer des vecteurs de 384 dimensions."
+                )
+            
+            return vector
+            
+        except ImportError:
+            logger.warning(
+                "sentence-transformers non disponible. Utilisation d'un vecteur factice. "
+                "Installez-le avec: pip install sentence-transformers"
+            )
+            # Fallback: vecteur factice basé sur le hash du texte
+            import hashlib
+            import numpy as np
+            hash_obj = hashlib.sha256(text.encode()).hexdigest()
+            seed = int(hash_obj, 16) % (2**32)
+            np.random.seed(seed)
+            return np.random.rand(self.vector_size).tolist()
     
     def _document_to_point(self, document: Document) -> Dict[str, Any]:
         """
